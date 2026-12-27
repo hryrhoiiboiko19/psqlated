@@ -89,6 +89,7 @@ def setup(pg_version: str, dest_path: str) -> None:
     result_data = f"Name: {container_name} | DB: {db_name} | User: {db_user} | Port: {db_port} | DB URL: {database_url}"
     with open(os.path.join(dest_path, ".env"), "a+") as file:
         file.write(database_url)
+    print()
     print(container_id)
     print(result_data)
 
