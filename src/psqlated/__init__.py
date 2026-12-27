@@ -4,7 +4,6 @@ import shutil
 import socket
 import subprocess
 import sys
-from os import environ, getcwd
 
 
 def is_port_free(port: int, host: str = "127.0.0.1") -> bool:
@@ -39,14 +38,14 @@ def pick_free_port(
     return find_free_port(host=host, start=start, end=end)
 
 
-def setup(pg_version: str, path: str) -> None:
+def setup(pg_version: str, dest_path: str) -> None:
     suffix = secrets.token_hex(3)
     container_name = f"db_{suffix}"
-    db_name = environ.get("POSTGRES_DB") or f"db_{suffix}"
-    db_user = environ.get("POSTGRES_USER") or f"user_{suffix}"
-    db_password = environ.get("POSTGRES_PASSWORD") or secrets.token_urlsafe(16)
+    db_name = os.environ.get("POSTGRES_DB") or f"db_{suffix}"
+    db_user = os.environ.get("POSTGRES_USER") or f"user_{suffix}"
+    db_password = os.environ.get("POSTGRES_PASSWORD") or secrets.token_urlsafe(16)
     db_port = pick_free_port()
-    db_volume_path = f"{path}/postgres_data_{suffix}"
+    db_volume_path = f"{dest_path}/postgres_data_{suffix}"
     db_volume = f"{db_volume_path}:/var/lib/postgresql/data"
     image = f"docker.io/library/postgres:{pg_version}"
     oci_provider = "podman" if shutil.which("podman") else "docker"
@@ -84,22 +83,25 @@ def setup(pg_version: str, path: str) -> None:
         print(exc.stderr, file=sys.stderr)
         raise
     container_id = f"Container ID: {result.stdout.strip()}"
-    result_data = (
-        f"Name: {container_name} | DB: {db_name} | User: {db_user} | Port: {db_port}"
+    database_url = (
+        f"DATABASE_URL: postgresql://{db_user}:{db_password}@localhost/{db_name}"
     )
+    result_data = f"Name: {container_name} | DB: {db_name} | User: {db_user} | Port: {db_port} | DB URL: {database_url}"
+    with open(os.path.join(dest_path, ".env"), "a+") as file:
+        file.write(database_url)
     print(container_id)
     print(result_data)
 
 
 def init() -> None:
-    path = getcwd()
+    path = os.getcwd()
     raw_version = input("Type postgres version (15-trixie by default): ").strip()
     pg_version = raw_version or "15-trixie"
 
     if not (
-        environ.get("POSTGRES_PASSWORD")
-        and environ.get("POSTGRES_USER")
-        and environ.get("POSTGRES_DB")
+        os.environ.get("POSTGRES_PASSWORD")
+        and os.environ.get("POSTGRES_USER")
+        and os.environ.get("POSTGRES_DB")
     ):
         print("Some or all env vars missing; generating defaults where needed.")
 
