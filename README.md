@@ -37,12 +37,10 @@ Writing manifest to image destination
 a6c6bbb2e8908a4efd6a04dbbcd7098fe3f63136c34a5e633c63edc1b89d0b11
 
 Container ID: e745bf24cedc6f8ce23d99898d5008f0dbc65f07f4f7fccf67e27646f52777ce
-Name: db_00a654 | DB: db_00a654 | User: user_00a654 | Port: 5805 | DB URL: DATABASE_URL: postgresql://user_00a654:9eVK1twuqMzgEeWo23zN2A@localhost/db_00a654
+Name: db_00a654 | DB: db_00a654 | User: user_00a654 | Port: 5805 | DATABASE_URL: postgresql://user_00a654:9eVK1twuqMzgEeWo23zN2A@localhost/db_00a654
 ```
 
 ---
-
-i
 
 # License
 

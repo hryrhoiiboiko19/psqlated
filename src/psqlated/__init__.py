@@ -86,9 +86,9 @@ def setup(pg_version: str, dest_path: str) -> None:
     database_url = (
         f"DATABASE_URL: postgresql://{db_user}:{db_password}@localhost/{db_name}"
     )
-    result_data = f"Name: {container_name} | DB: {db_name} | User: {db_user} | Port: {db_port} | DB URL: {database_url}"
+    result_data = f"Name: {container_name} | DB: {db_name} | User: {db_user} | Port: {db_port} | {database_url}"
     with open(os.path.join(dest_path, ".env"), "a+") as file:
-        file.write(database_url)
+        file.write(f"\n{database_url}")
     print()
     print(container_id)
     print(result_data)
